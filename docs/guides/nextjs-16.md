@@ -104,13 +104,13 @@ export default function Page({ params }: { params: { id: string } }) {
 
 ```typescript
 // next.config.ts — typedRoutes는 최상위(top-level) 설정
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
-}
+};
 
-export default nextConfig
+export default nextConfig;
 ```
 
 ```typescript
@@ -175,11 +175,11 @@ export default async function Page() {
 캐시 무효화는 기존과 동일하게 태그 기반으로 처리합니다.
 
 ```typescript
-import { revalidateTag } from 'next/cache'
+import { revalidateTag } from "next/cache";
 
 export async function updateProduct(id: string, data: ProductData) {
-  await updateDatabase(id, data)
-  revalidateTag('products')
+  await updateDatabase(id, data);
+  revalidateTag("products");
 }
 ```
 
@@ -213,21 +213,21 @@ async function SlowChart() {
 ### after() API 활용
 
 ```typescript
-import { after } from 'next/server'
+import { after } from "next/server";
 
 export async function POST(request: Request) {
-  const body = await request.json()
+  const body = await request.json();
 
   // 즉시 응답 반환
-  const result = await processUserData(body)
+  const result = await processUserData(body);
 
   // 🔄 비블로킹 작업은 after()로 처리
   after(async () => {
-    await sendAnalytics(result)
-    await sendNotification(result.userId)
-  })
+    await sendAnalytics(result);
+    await sendNotification(result.userId);
+  });
 
-  return Response.json({ success: true, id: result.id })
+  return Response.json({ success: true, id: result.id });
 }
 ```
 
@@ -235,7 +235,7 @@ export async function POST(request: Request) {
 
 ```typescript
 // next.config.ts — turbopack은 최상위(top-level) 설정 키 (experimental.turbo 아님)
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -245,14 +245,11 @@ const nextConfig: NextConfig = {
   },
   // 패키지 import 최적화는 여전히 experimental 아래에 위치
   experimental: {
-    optimizePackageImports: [
-      'lucide-react',
-      '@radix-ui/react-icons',
-    ],
+    optimizePackageImports: ["lucide-react", "@radix-ui/react-icons"],
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;
 ```
 
 ## ⚠️ Breaking Changes 대응
@@ -281,13 +278,13 @@ export const config = {
 
 ```typescript
 // next.config.ts
-import type { NextConfig } from 'next'
+import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   skipProxyUrlNormalize: true,
-}
+};
 
-export default nextConfig
+export default nextConfig;
 ```
 
 ### React 19 호환성
@@ -334,21 +331,21 @@ export default function UserForm() {
 
 ```typescript
 // app/api/admin/route.ts
-import { unauthorized, forbidden } from 'next/server'
+import { unauthorized, forbidden } from "next/server";
 
 export async function GET(request: Request) {
-  const session = await getSession(request)
+  const session = await getSession(request);
 
   if (!session) {
-    return unauthorized()
+    return unauthorized();
   }
 
   if (!session.user.isAdmin) {
-    return forbidden()
+    return forbidden();
   }
 
-  const data = await getAdminData()
-  return Response.json(data)
+  const data = await getAdminData();
+  return Response.json(data);
 }
 ```
 
@@ -522,17 +519,22 @@ function UserProfile({ user }: { user: User }) {
 
 ## 코드 품질 체크리스트
 
-개발 완료 후 다음 명령어들을 실행하세요 (이 프로젝트의 `package.json`에는 `dev`/`build`/`start`/`lint`만 정의되어 있습니다. `typecheck`/`format:check`/`check-all` 스크립트는 존재하지 않습니다):
+개발 완료 후 다음 명령어들을 실행하세요:
 
 ```bash
-# 🚀 필수: 린트 검사
+# 🚀 필수: 린트 검사 (ESLint + eslint-config-prettier)
 npm run lint
 
-# 🚀 필수: 타입 체크 (전용 스크립트가 없으므로 tsc를 직접 실행)
-npx tsc --noEmit
+# 🚀 필수: 타입 체크
+npm run typecheck
+
+# ✅ 권장: 포맷 검사 (Prettier + prettier-plugin-tailwindcss)
+npm run format:check
 
 # 🚀 필수: 빌드 테스트
 npm run build
 ```
+
+`git commit` 시 Husky `pre-commit` 훅이 staged 파일에 lint-staged(ESLint --fix + Prettier --write)를 자동 실행하고, `pre-push` 훅이 `npm run typecheck`를 실행한다. `check-all` 같은 통합 스크립트는 없다.
 
 이 지침을 따라 Next.js 16의 기능을 최대한 활용하여 현대적이고 성능 최적화된 애플리케이션을 개발하세요.

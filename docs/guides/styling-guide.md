@@ -13,7 +13,7 @@
 - **CSS Variables**: 동적 테마 시스템 (`app/globals.css`)
 - **class-variance-authority + tailwind-merge**: `lib/utils.ts`의 `cn()` 헬퍼가 내부적으로 사용
 
-> ⚠️ 이 프로젝트에는 Prettier나 `prettier-plugin-tailwindcss`가 설치되어 있지 않습니다. 클래스 순서는 아래 가이드대로 수동으로 맞춰주세요.
+> ✅ Prettier + `prettier-plugin-tailwindcss`가 설치되어 있어 `npm run format`(또는 커밋 시 lint-staged)이 className 순서를 자동으로 정렬합니다. 아래 순서 가이드는 자동 정렬이 적용되는 원리를 이해하기 위한 참고용입니다.
 
 ## 🚀 TailwindCSS v3 사용 규칙
 
@@ -34,7 +34,7 @@
 
 ### 클래스 작성 순서
 
-이 프로젝트에는 자동 정렬 플러그인이 없으므로 다음 순서를 수동으로 따르세요:
+`prettier-plugin-tailwindcss`가 자동으로 정렬해주지만, 직접 작성할 때는 다음 순서를 참고하세요:
 
 ```tsx
 <div className={cn(
@@ -99,8 +99,8 @@
 ### 기본 사용법
 
 ```tsx
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 // ✅ shadcn/ui 컴포넌트 활용
 export function UserCard({ user }) {
@@ -113,7 +113,7 @@ export function UserCard({ user }) {
         <Button variant="outline">프로필 보기</Button>
       </CardContent>
     </Card>
-  )
+  );
 }
 ```
 
@@ -138,21 +138,21 @@ export function UserCard({ user }) {
 ### 컴포넌트 커스터마이징
 
 ```tsx
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 // ✅ 기존 컴포넌트 확장
 export function CustomButton({ className, ...props }) {
   return (
     <Button
       className={cn(
-        'transition-all duration-200',
-        'hover:-translate-y-0.5 hover:shadow-lg',
-        className
+        "transition-all duration-200",
+        "hover:-translate-y-0.5 hover:shadow-lg",
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 // ❌ 처음부터 새로 만들기
@@ -162,7 +162,7 @@ export function MyButton({ className, ...props }) {
       className="bg-blue-500... px-4 py-2" // 긴 클래스 나열
       {...props}
     />
-  )
+  );
 }
 ```
 
@@ -184,7 +184,7 @@ npx shadcn@latest add
 
 ```tsx
 // providers/theme-provider.tsx
-import { ThemeProvider as NextThemesProvider } from 'next-themes'
+import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 export function ThemeProvider({ children, ...props }) {
   return (
@@ -197,31 +197,31 @@ export function ThemeProvider({ children, ...props }) {
     >
       {children}
     </NextThemesProvider>
-  )
+  );
 }
 ```
 
 ### 테마 토글 컴포넌트
 
 ```tsx
-import { useTheme } from 'next-themes'
-import { Moon, Sun } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useTheme } from "next-themes";
+import { Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export function ThemeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme } = useTheme();
 
   return (
     <Button
       variant="outline"
       size="icon"
-      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+      onClick={() => setTheme(theme === "light" ? "dark" : "light")}
     >
-      <Sun className="h-4 w-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-      <Moon className="absolute h-4 w-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+      <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+      <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
       <span className="sr-only">테마 전환</span>
     </Button>
-  )
+  );
 }
 ```
 
@@ -292,7 +292,7 @@ export function ThemeToggle() {
 
 ### tailwindcss-animate 활용
 
-`tailwind.config.ts`의 `plugins: [require("tailwindcss-animate")]`로 등록되어 있습니다. import 없이 바로 유틸리티 클래스를 사용할 수 있으며, Radix UI 기반 컴포넌트(dropdown-menu 등)의 열림/닫힘 트랜지션에 이미 쓰이고 있습니다.
+`tailwind.config.ts`에서 `import tailwindcssAnimate from "tailwindcss-animate"` 후 `plugins: [tailwindcssAnimate]`로 등록되어 있습니다(ESLint `@typescript-eslint/no-require-imports` 규칙 때문에 `require()` 대신 정적 import 사용). 컴포넌트 코드에서는 별도 import 없이 바로 유틸리티 클래스를 사용할 수 있으며, Radix UI 기반 컴포넌트(dropdown-menu 등)의 열림/닫힘 트랜지션에 이미 쓰이고 있습니다.
 
 ```tsx
 // ✅ 실제 components/ui/dropdown-menu.tsx에서 사용 중인 패턴

@@ -15,14 +15,26 @@ Next.js(App Router) + Supabase 기반 인증 스타터킷에서 출발한 프로
 ## 명령어
 
 ```bash
-npm run dev      # 개발 서버 (Turbopack)
-npm run build    # 프로덕션 빌드
-npm run start    # 빌드 결과 실행
-npm run lint     # ESLint (flat config: next/core-web-vitals, next/typescript)
-npx tsc --noEmit # 타입 체크 (전용 npm 스크립트 없음)
+npm run dev           # 개발 서버 (Turbopack)
+npm run build         # 프로덕션 빌드
+npm run start         # 빌드 결과 실행
+npm run lint          # ESLint (flat config: eslint-config-next/core-web-vitals, /typescript, eslint-config-prettier)
+npm run typecheck     # 타입 체크 (tsc --noEmit)
+npm run format        # Prettier 포맷 적용 (prettier-plugin-tailwindcss로 className도 정렬)
+npm run format:check  # Prettier 포맷 검사만 (CI/pre-commit용)
+npm run knip          # 미사용 파일/export/의존성 탐지 (수동 실행, 자동 강제 아님)
 ```
 
 테스트 프레임워크(Jest/Vitest/Playwright 등)는 설치되어 있지 않다. 테스트 실행/단일 테스트 명령은 존재하지 않는다.
+
+## 개발 도구 체인
+
+- **ESLint**: `eslint-config-next`는 `next` 버전과 동일하게 고정(`^16.2.9`). `eslint.config.mjs`는 `eslint-config-next/core-web-vitals`, `eslint-config-next/typescript`를 네이티브 flat config로 직접 import한다 — `@eslint/eslintrc`의 `FlatCompat`로 감싸면 `eslint-config-next@16.x`에서 순환 참조 에러(`Converting circular structure to JSON`)가 발생하므로 사용하지 않는다. 마지막에 `eslint-config-prettier`를 추가해 포맷 규칙 충돌을 막는다.
+- **Prettier**: `.prettierrc`에 명시적 설정(기존 코드 스타일과 동일한 더블쿼트/세미콜론/trailing comma) + `prettier-plugin-tailwindcss`로 className 자동 정렬.
+- **Git Hooks (Husky v9)**: `.husky/pre-commit`이 `lint-staged`를 실행해 staged 파일만 `eslint --fix` + `prettier --write` 적용. `.husky/pre-push`가 `npm run typecheck`를 실행해 타입 에러가 있는 커밋이 원격으로 push되는 것을 막는다. `git commit --no-verify`/`git push --no-verify`로 우회 가능(의도된 비상 탈출구).
+- **knip**: 미사용 파일/export/의존성 탐지용. shadcn/ui 컴포넌트의 variant export나 Supabase 생성 타입(`Json`, `Tables` 등)은 정상적으로 "미사용"으로 잡히는 오탐이므로, 결과를 그대로 자동 삭제하지 말고 사람이 판단한다.
+- **CI (`.github/workflows/ci.yml`)**: push/PR마다 `lint` → `typecheck` → `build` 실행. `NEXT_PUBLIC_SUPABASE_URL`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 GitHub repo Secrets에 등록해야 build 단계가 통과한다(등록은 사용자가 직접 수행).
+- **`.nvmrc`**: `22` (로컬 개발 환경과 CI가 동일 Node 버전 사용).
 
 ## 아키텍처
 
