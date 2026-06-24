@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { GoogleLoginButton } from "@/components/google-login-button";
 import {
   Card,
   CardContent,
@@ -57,6 +58,12 @@ export function LoginForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <GoogleLoginButton />
+          <div className="my-4 flex items-center gap-2 text-xs text-muted-foreground">
+            <div className="h-px flex-1 bg-border" />
+            OR CONTINUE WITH EMAIL
+            <div className="h-px flex-1 bg-border" />
+          </div>
           <form onSubmit={handleLogin}>
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
