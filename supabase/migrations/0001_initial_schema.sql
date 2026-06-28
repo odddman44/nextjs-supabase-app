@@ -1,4 +1,4 @@
--- 1. 테이블
+-- 1. profiles 테이블
 create table public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null,
@@ -16,15 +16,15 @@ alter table public.profiles enable row level security;
 create policy "Users can view their own profile"
   on public.profiles for select
   to authenticated
-  using (auth.uid() = id);
+  using ((select auth.uid()) = id);
 
 create policy "Users can update their own profile"
   on public.profiles for update
   to authenticated
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
--- 3. updated_at 자동 갱신 트리거 함수 (범용)
+-- 3. updated_at 자동 갱신 트리거
 create or replace function public.handle_updated_at()
 returns trigger
 language plpgsql
@@ -41,7 +41,7 @@ create trigger set_updated_at
   for each row
   execute function public.handle_updated_at();
 
--- 4. 가입 시 프로필 자동 생성 트리거
+-- 4. 가입 시 프로필 자동 생성 트리거 (트리거 전용, 직접 호출 불가)
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -55,6 +55,8 @@ begin
   return new;
 end;
 $$;
+
+revoke execute on function public.handle_new_user() from anon, authenticated, public;
 
 create trigger on_auth_user_created
   after insert on auth.users
