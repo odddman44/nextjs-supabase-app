@@ -1,58 +1,51 @@
-import { DeployButton } from "@/components/deploy-button";
-import { EnvVarWarning } from "@/components/env-var-warning";
-import { AuthButton } from "@/components/auth-button";
-import { Hero } from "@/components/hero";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { ConnectSupabaseSteps } from "@/components/tutorial/connect-supabase-steps";
-import { SignUpUserSteps } from "@/components/tutorial/sign-up-user-steps";
-import { hasEnvVars } from "@/lib/utils";
 import Link from "next/link";
-import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center">
-      <div className="flex w-full flex-1 flex-col items-center gap-20">
-        <nav className="flex h-16 w-full justify-center border-b border-b-foreground/10">
-          <div className="flex w-full max-w-5xl items-center justify-between p-3 px-5 text-sm">
-            <div className="flex items-center gap-5 font-semibold">
-              <Link href={"/"}>Next.js Supabase Starter</Link>
-              <div className="flex items-center gap-2">
-                <DeployButton />
-              </div>
-            </div>
-            {!hasEnvVars ? (
-              <EnvVarWarning />
-            ) : (
-              <Suspense>
-                <AuthButton />
-              </Suspense>
-            )}
-          </div>
-        </nav>
-        <div className="flex max-w-5xl flex-1 flex-col gap-20 p-5">
-          <Hero />
-          <main className="flex flex-1 flex-col gap-6 px-4">
-            <h2 className="mb-4 text-xl font-medium">Next steps</h2>
-            {hasEnvVars ? <SignUpUserSteps /> : <ConnectSupabaseSteps />}
-          </main>
-        </div>
-
-        <footer className="mx-auto flex w-full items-center justify-center gap-8 border-t py-16 text-center text-xs">
-          <p>
-            Powered by{" "}
-            <a
-              href="https://supabase.com/?utm_source=create-next-app&utm_medium=template&utm_term=nextjs"
-              target="_blank"
-              className="font-bold hover:underline"
-              rel="noreferrer"
-            >
-              Supabase
-            </a>
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex flex-1 flex-col items-center justify-center gap-12 p-8 text-center">
+        <div className="flex flex-col gap-4">
+          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
+            My App
+          </h1>
+          <p className="max-w-xl text-lg text-muted-foreground">
+            Next.js + Supabase 스타터킷 기반 프로젝트입니다.
           </p>
-          <ThemeSwitcher />
-        </footer>
-      </div>
-    </main>
+        </div>
+        <div className="flex gap-4">
+          <Button asChild size="lg">
+            <Link href="/auth/sign-up">시작하기</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/auth/login">로그인</Link>
+          </Button>
+        </div>
+        <div className="grid max-w-3xl grid-cols-1 gap-4 text-left sm:grid-cols-3">
+          <div className="rounded-lg border p-4">
+            <h3 className="font-semibold">🔐 인증</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              이메일/비밀번호 + Google OAuth, 세션 관리 포함
+            </p>
+          </div>
+          <div className="rounded-lg border p-4">
+            <h3 className="font-semibold">🗄️ 데이터베이스</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Supabase PostgreSQL + RLS, profiles 테이블 기본 제공
+            </p>
+          </div>
+          <div className="rounded-lg border p-4">
+            <h3 className="font-semibold">🎨 UI</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              shadcn/ui + Tailwind CSS, 다크모드 기본 지원
+            </p>
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }
